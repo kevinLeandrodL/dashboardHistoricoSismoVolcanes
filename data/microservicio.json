@@ -1,0 +1,82 @@
+[
+    {
+        "id_log": "log_20251203_101",
+        "timestamp": "2025-12-03 08:30:10",
+        "origen": "Sistema_Sismico",
+        "usuario": "Leandro",
+        "accion": "REGISTRO_NUEVO",
+        "detalles": "Usuario registrado con email leandro@gmail.com"
+    },
+    {
+        "id_log": "log_20251203_102",
+        "timestamp": "2025-12-03 08:30:45",
+        "origen": "Sistema_Sismico",
+        "usuario": "admin",
+        "accion": "LOGIN_EXITOSO",
+        "detalles": "Administrador inició sesión para monitoreo"
+    },
+    {
+        "id_log": "log_20251203_103",
+        "timestamp": "2025-12-03 08:31:20",
+        "origen": "Sistema_Sismico",
+        "usuario": "Leandro",
+        "accion": "LOGIN_EXITOSO",
+        "detalles": "Primer ingreso al sistema"
+    },
+    {
+        "id_log": "log_20251203_104",
+        "timestamp": "2025-12-03 08:32:15",
+        "origen": "Sistema_Sismico",
+        "usuario": "Brenda",
+        "accion": "LOGIN_EXITOSO",
+        "detalles": "Acceso correcto al dashboard"
+    },
+    {
+        "id_log": "log_20251203_105",
+        "timestamp": "2025-12-03 08:34:00",
+        "origen": "Sistema_Sismico",
+        "usuario": "Brenda",
+        "accion": "CONSULTA_DATOS",
+        "detalles": "Visualización de reporte de volcanes"
+    },
+    {
+        "id_log": "log_20251203_106",
+        "timestamp": "2025-12-03 08:35:20",
+        "origen": "Sistema_Sismico",
+        "usuario": "Leandro",
+        "accion": "LOGIN_FALLIDO",
+        "detalles": "Contraseña incorrecta al reingresar (Intento 1/5)"
+    },
+    {
+        "id_log": "log_20251203_107",
+        "timestamp": "2025-12-03 08:35:45",
+        "origen": "Sistema_Sismico",
+        "usuario": "Leandro",
+        "accion": "LOGIN_EXITOSO",
+        "detalles": "Reingreso exitoso tras fallo previo"
+    },
+    {
+        "id_log": "log_20251203_108",
+        "timestamp": "2025-12-03 08:38:10",
+        "origen": "Sistema_Sismico",
+        "usuario": "Brenda",
+        "accion": "LOGOUT",
+        "detalles": "Cierre de sesión manual"
+    },
+    {
+        "id_log": "log_20251203_109",
+        "timestamp": "2025-12-03 08:40:00",
+        "origen": "Sistema_Sismico",
+        "usuario": "Leandro",
+        "accion": "LOGOUT",
+        "detalles": "Usuario finalizó su sesión"
+    },
+    {
+        "id_log": "log_20251203_110",
+        "timestamp": "2025-12-03 08:40:44",
+        "origen": "Sistema_Sismico",
+        "usuario": "admin",
+        "accion": "ADMIN_DELETE_USER",
+        "detalles": "Eliminación de usuario inactivo ID: 3"
+    }
+]

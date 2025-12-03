@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard de Monitoreo Volcánico y Sísmico - IGP</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <header>
+            <div class="header-content">
+        <div class="logo-container">
+            <div class="logo">🌋</div>
+            <div>
+                <h1>Dashboard de Monitoreo</h1>
+                <p class="date-info">Bienvenido, <span id="user-display" style="font-weight:bold; color:#f1c40f">Usuario</span></p>
+            </div>
+        </div>
+        
+        <div class="header-controls">
+            <button onclick="logout()" class="btn-logout">
+                <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
+            </button>
+        </div>
+    </div>
+        </header>
+
+        <main>
+            <!-- Mapa -->
+            <div class="card map-container">
+                <h2 class="card-title">
+                    <i class="fas fa-map-marked-alt"></i> Mapa de Actividad Volcánica y Sísmica
+                </h2>
+                <div id="map"></div>
+                <p class="data-source">Fuente: Instituto Geofísico del Perú (IGP)</p>
+            </div>
+
+            <!-- Estadísticas -->
+            <div class="stats-container">
+                <div class="stat-card volcanoes">
+                    <div class="stat-value volcanoes">0</div>
+                    <div style="font-weight: bold; margin-bottom: 5px;">Volcanes Monitoreados</div>
+                    <div class="stat-desc">
+                        Sismos por fractura de rocas al interior <br>del volcán y fumarolas.
+                    </div>
+                </div>
+                <div class="stat-card earthquakes">
+                    <div class="stat-value earthquakes">0</div>
+                    <div style="font-weight: bold; margin-bottom: 5px;">Sismos Registrados</div>
+                    <div id="quake-range-info" class="stat-desc">
+                        Calculando rango...
+                    </div>
+                </div>
+                <div class="stat-card active">
+                    <div class="stat-value active">0</div>
+                    <div style="font-weight: bold; margin-bottom: 5px;">Volcán en Alerta Naranja</div>
+                    <div class="stat-desc">
+                        <div>🌋 Explosiones con expulsión de cenizas 🌋</div>
+                        <div style="margin-top: 4px; font-size: 0.75rem; color: #d35400;">
+                            El volcán Sabancaya "AREQUIPA" <br>(-15.7867 / -71.8560; 5960 m s.n.m.)
+                        </div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="last-quake-mag" style="color: #9b59b6; margin-bottom: 5px;">0</div>
+                    <div style="font-weight: bold; color: #2c3e50; margin-bottom: 8px;">Último Sismo Detectado</div>
+                    <div id="last-quake-details" style="font-size: 0.85rem; color: #7f8c8d; line-height: 1.4; border-top: 1px solid #eee; padding-top: 8px;">
+                        Esperando datos...
+                    </div>
+                </div>
+            </div>
+
+            <!-- Gráficos -->
+            <div class="charts-container">
+                <div class="card chart-card">
+                    <div class="card-header">
+                        <h2 class="card-title">
+                            <i class="fas fa-chart-bar"></i> Sismos por Región
+                        </h2>
+                        <span class="last-updated" id="chart1-updated"></span>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="earthquakesByRegionChart"></canvas>
+                    </div>
+                </div>
+                
+                <div class="card chart-card">
+                    <div class="card-header">
+                        <h2 class="card-title">
+                            <i class="fas fa-chart-pie"></i> Volcanes por Nivel de Alerta
+                        </h2>
+                        <span class="last-updated" id="chart2-updated"></span>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="volcanoesByAlertChart"></canvas>
+                    </div>
+                </div>
+                
+                <div class="card chart-card">
+                    <div class="card-header">
+                        <h2 class="card-title">
+                            <i class="fas fa-chart-line"></i> Sismos por Mes
+                        </h2>
+                        <span class="last-updated" id="chart3-updated"></span>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="earthquakesByMonthChart"></canvas>
+                    </div>
+                </div>
+                
+                <div class="card chart-card">
+                    <div class="card-header">
+                        <h2 class="card-title">
+                            <i class="fas fa-mountain"></i> Volcanes por Departamento
+                        </h2>
+                        <span class="last-updated" id="chart4-updated"></span>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="volcanoesByRegionChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tablas -->
+            <div class="tables-container">
+                <div class="card table-card">
+                    <div class="card-header">
+                        <h2 class="card-title">
+                            <i class="fas fa-mountain"></i> Volcanes Activos
+                        </h2>
+                        <span class="last-updated" id="volcanoes-updated"></span>
+                    </div>
+                    <div class="filters">
+                        <select id="region-filter">
+                            <option value="all">Todas las regiones</option>
+                            <option value="Arequipa">Arequipa</option>
+                            <option value="Tacna">Tacna</option>
+                            <option value="Moquegua">Moquegua</option>
+                            <option value="Ayacucho">Ayacucho</option>
+                            <option value="Cusco">Cusco</option>
+                        </select>
+                        <select id="alert-filter">
+                            <option value="all">Todos los niveles</option>
+                            <option value="Verde">Verde</option>
+                            <option value="Naranja">Naranja</option>
+                        </select>
+                    </div>
+                    <div class="table-container">
+                        <table id="volcanoes-table">
+                            <thead>
+                                <tr>
+                                    <th>Volcán</th>
+                                    <th>Región</th>
+                                    <th>Nivel de Alerta</th>
+                                    <th>Actividad</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td colspan="4" class="loading">Cargando datos...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p class="data-source">Fuente: Instituto Geofísico del Perú (IGP)</p>
+                </div>
+
+                <div class="card table-card">
+                    <div class="card-header">
+                        <h2 class="card-title">
+                            <i class="fas fa-search"></i> Sismos Recientes
+                        </h2>
+                        <span class="last-updated" id="earthquakes-updated"></span>
+                    </div>
+                    <div class="filters">
+                        <select id="year-filter">
+                            <option value="all">Todos los años</option>
+                            <option value="2024">2024</option>
+                            <option value="2023">2023</option>
+                            <option value="2022">2022</option>
+                        </select>
+                        <select id="magnitude-filter">
+                            <option value="all">Todas las magnitudes</option>
+                            <option value="4-4.5">4.0 - 4.5</option>
+                            <option value="4.6-5">4.6 - 5.0</option>
+                            <option value="5.1+">5.1+</option>
+                        </select>
+                    </div>
+                    <div class="table-container">
+                        <table id="earthquakes-table">
+                            <thead>
+                                <tr>
+                                    <th>Fecha</th>
+                                    <th>Magnitud</th>
+                                    <th>Profundidad (km)</th>
+                                    <th>Región</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td colspan="4" class="loading">Cargando datos...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p class="data-source">Fuente: Instituto Geofísico del Perú (IGP)</p>
+                </div>
+            </div>
+        </main>
+
+        <footer>
+            <p>Instituto Geofísico del Perú (IGP) - Sistema de Monitoreo Volcánico y Sísmico</p>
+            <p>Este dashboard muestra información en tiempo real sobre la actividad volcánica y sísmica en el Perú.</p>
+        </footer>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

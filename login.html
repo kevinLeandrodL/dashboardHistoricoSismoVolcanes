@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Acceso Seguro Avanzado</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        /* Estilos base (reutiliza los anteriores) */
+        body { font-family: 'Segoe UI', sans-serif; background: #f0f2f5; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .container { background: white; padding: 2rem; border-radius: 10px; width: 400px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        .input-group { margin-bottom: 1rem; position: relative; }
+        input { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box; }
+        
+        /* Icono de ver contraseña */
+        .toggle-password {
+            position: absolute;
+            right: 10px;
+            top: 32px; /* Ajustar según label */
+            cursor: pointer;
+            color: #777;
+        }
+
+        /* Bitácora de Contraseña */
+        .password-requirements {
+            font-size: 0.8rem;
+            color: #666;
+            margin-top: 5px;
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 5px;
+            display: none; /* Oculto por defecto */
+        }
+        .req-item { margin-bottom: 2px; }
+        .req-item i { margin-right: 5px; width: 15px; }
+        .valid { color: #2ecc71; }
+        .invalid { color: #e74c3c; }
+
+        button { width: 100%; padding: 10px; background: #007bff; color: white; border: none; border-radius: 5px; cursor: pointer; margin-top: 10px;}
+        button:hover { background: #0056b3; }
+        .error { color: red; font-size: 0.8rem; display: none; }
+        #register-form { display: none; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="login-form">
+        <h2><i class="fas fa-shield-alt"></i> Acceso Seguro</h2>
+        <div class="input-group">
+            <label>ID Usuario</label>
+            <input type="text" id="login_id" 
+                   oninput="this.value = this.value.replace(/[^a-zA-Z0-9]/g, '')" 
+                   placeholder="Solo letras y números">
+        </div>
+        <div class="input-group">
+            <label>Contraseña</label>
+            <input type="password" id="login_pass">
+            <i class="fas fa-eye toggle-password" onclick="togglePass('login_pass', this)"></i>
+        </div>
+        <button onclick="handleAuth('login')">Ingresar</button>
+        <p style="text-align:center; font-size:0.9rem">
+            <a href="#" onclick="switchForm('register')">Crear cuenta nueva</a>
+        </p>
+    </div>
+
+    <div id="register-form">
+        <h2>Nuevo Usuario</h2>
+        
+        <div class="input-group">
+            <label>ID Usuario (Solo letras/números)</label>
+            <input type="text" id="reg_id" oninput="this.value = this.value.replace(/[^a-zA-Z0-9]/g, '')">
+        </div>
+
+        <div class="input-group">
+            <label>Correo (@gmail.com)</label>
+            <input type="email" id="reg_email">
+        </div>
+
+        <div class="input-group">
+            <label>Contraseña</label>
+            <input type="password" id="reg_pass" onkeyup="checkPasswordStrength()">
+            <i class="fas fa-eye toggle-password" onclick="togglePass('reg_pass', this)"></i>
+            
+            <div class="password-requirements" id="pass_reqs">
+                <div id="req_len" class="req-item invalid"><i class="fas fa-times"></i> Mínimo 8 caracteres</div>
+                <div id="req_num" class="req-item invalid"><i class="fas fa-times"></i> Al menos 1 número</div>
+                <div id="req_cap" class="req-item invalid"><i class="fas fa-times"></i> Al menos 1 Mayúscula</div>
+                <div id="req_sym" class="req-item invalid"><i class="fas fa-times"></i> Al menos 1 carácter especial</div>
+            </div>
+        </div>
+
+        <div class="input-group">
+            <label>Confirmar Contraseña</label>
+            <input type="password" id="reg_pass_conf" onkeyup="checkMatch()">
+            <div id="match_error" class="error">Las contraseñas no coinciden</div>
+        </div>
+
+        <button onclick="handleAuth('register')">Registrarse</button>
+        <p style="text-align:center; font-size:0.9rem">
+            <a href="#" onclick="switchForm('login')">Volver al Login</a>
+        </p>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script>
+    // Cambiar entre Login y Registro
+    function switchForm(form) {
+        document.getElementById('login-form').style.display = form === 'login' ? 'block' : 'none';
+        document.getElementById('register-form').style.display = form === 'register' ? 'block' : 'none';
+    }
+
+    // Ver/Ocultar Contraseña
+    function togglePass(inputId, icon) {
+        const input = document.getElementById(inputId);
+        if (input.type === "password") {
+            input.type = "text";
+            icon.classList.remove("fa-eye");
+            icon.classList.add("fa-eye-slash");
+        } else {
+            input.type = "password";
+            icon.classList.remove("fa-eye-slash");
+            icon.classList.add("fa-eye");
+        }
+    }
+
+    // Bitácora de Contraseña (Validación en vivo)
+    function checkPasswordStrength() {
+        const pass = document.getElementById('reg_pass').value;
+        document.getElementById('pass_reqs').style.display = 'block';
+
+        updateReq('req_len', pass.length >= 8);
+        updateReq('req_num', /\d/.test(pass));
+        updateReq('req_cap', /[A-Z]/.test(pass));
+        updateReq('req_sym', /[\W_]/.test(pass));
+    }
+
+    function updateReq(id, isValid) {
+        const el = document.getElementById(id);
+        if (isValid) {
+            el.className = 'req-item valid';
+            el.innerHTML = '<i class="fas fa-check"></i> ' + el.innerText.substring(2);
+        } else {
+            el.className = 'req-item invalid';
+            el.innerHTML = '<i class="fas fa-times"></i> ' + el.innerText.substring(2);
+        }
+    }
+
+    // Validar coincidencia
+    function checkMatch() {
+        const p1 = document.getElementById('reg_pass').value;
+        const p2 = document.getElementById('reg_pass_conf').value;
+        const err = document.getElementById('match_error');
+        err.style.display = (p2 && p1 !== p2) ? 'block' : 'none';
+    }
+
+    // Lógica de Envío (AJAX)
+    async function handleAuth(action) {
+        let data = { action: action };
+        
+        if(action === 'register') {
+            data.user_id = document.getElementById('reg_id').value;
+            data.email = document.getElementById('reg_email').value;
+            data.password = document.getElementById('reg_pass').value;
+            const confirm = document.getElementById('reg_pass_conf').value;
+
+            // Validaciones finales antes de enviar
+            if(data.password !== confirm) return Swal.fire('Error', 'Las contraseñas no coinciden', 'error');
+            if(document.querySelector('.req-item.invalid')) return Swal.fire('Error', 'La contraseña no es segura', 'warning');
+        } else {
+            data.user_id = document.getElementById('login_id').value;
+            data.password = document.getElementById('login_pass').value;
+        }
+
+        try {
+            const res = await fetch('auth.php', {
+                method: 'POST', body: JSON.stringify(data)
+            });
+            const json = await res.json();
+
+            if (json.success) {
+                if (action === 'login') {
+                    if(json.role === 'admin') window.location.href = 'admin.html';
+                    else window.location.href = 'index.html';
+                } else {
+                    Swal.fire('Registrado', 'Ahora inicia sesión', 'success');
+                    switchForm('login');
+                }
+            } else {
+                Swal.fire('Error', json.message, 'error');
+            }
+        } catch (e) {
+            console.error(e);
+        }
+    }
+</script>
+</body>
+</html>

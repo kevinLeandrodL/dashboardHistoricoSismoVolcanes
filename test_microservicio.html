@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SismoLab - Análisis Educativo</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4e54c8;
+            --secondary: #8f94fb;
+            --success: #2ecc71;
+            --warning: #f1c40f;
+            --danger: #e74c3c;
+            --dark: #2c3e50;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: #f0f2f5;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0;
+            padding: 20px;
+            background-image: radial-gradient(#e0e0e0 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 500px;
+            background: white;
+            border-radius: 25px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.1);
+            position: relative;
+        }
+
+        .header {
+            background: var(--primary);
+            padding: 30px;
+            text-align: center;
+            color: white;
+            border-bottom-left-radius: 30px;
+            border-bottom-right-radius: 30px;
+        }
+
+        h1 { margin: 0; font-weight: 900; letter-spacing: 1px; }
+        .subtitle { opacity: 0.8; font-size: 0.9rem; margin-top: 5px; }
+
+        .content { padding: 30px; }
+
+        /* INPUTS */
+        .input-group { margin-bottom: 20px; position: relative; }
+        .input-group i { position: absolute; left: 15px; top: 45px; color: #aaa; }
+        
+        label { display: block; margin-bottom: 8px; font-weight: 700; color: var(--dark); }
+        
+        input {
+            width: 100%;
+            padding: 15px 15px 15px 45px;
+            border: 2px solid #eee;
+            border-radius: 15px;
+            font-size: 1.1rem;
+            font-family: 'Nunito', sans-serif;
+            box-sizing: border-box;
+            transition: 0.3s;
+        }
+        input:focus { border-color: var(--primary); outline: none; }
+
+        /* BOTÓN */
+        .btn-analyze {
+            width: 100%;
+            padding: 18px;
+            background: var(--dark);
+            color: white;
+            border: none;
+            border-radius: 15px;
+            font-size: 1.1rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: transform 0.2s;
+            box-shadow: 0 10px 20px rgba(44, 62, 80, 0.3);
+        }
+        .btn-analyze:active { transform: scale(0.98); }
+
+        /* RESULTADOS */
+        .result-box { display: none; margin-top: 30px; animation: slideUp 0.5s ease; }
+
+        .status-header {
+            text-align: center;
+            padding: 20px;
+            border-radius: 15px;
+            color: white;
+            margin-bottom: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .status-icon { font-size: 3rem; margin-bottom: 10px; display: block; }
+        .status-title { font-size: 2rem; font-weight: 900; text-transform: uppercase; }
+        
+        /* TARJETAS DE INFORMACIÓN */
+        .info-grid {
+            display: grid;
+            gap: 15px;
+        }
+
+        .info-card {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 12px;
+            border-left: 5px solid #ccc;
+        }
+        
+        .info-card h4 { margin: 0 0 10px 0; color: var(--dark); display: flex; align-items: center; gap: 8px;}
+        .info-card p { margin: 0; font-size: 0.9rem; color: #555; line-height: 1.5; }
+
+        /* MOCHILA ITEMS */
+        .backpack-list {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+        .bp-item {
+            background: white;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            border: 1px solid #ddd;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        /* LOGO DE CARGA */
+        .loader {
+            display: none;
+            width: 20px; height: 20px;
+            border: 3px solid #fff;
+            border-bottom-color: transparent;
+            border-radius: 50%;
+            margin: auto;
+            animation: rotation 1s linear infinite;
+        }
+
+        @keyframes rotation { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        @keyframes pulse-red { 0% { box-shadow: 0 0 0 0 rgba(231, 76, 60, 0.7); } 100% { box-shadow: 0 0 0 15px rgba(231, 76, 60, 0); } }
+
+        /* COLORES */
+        .bg-verde { background: var(--success); box-shadow: 0 10px 20px rgba(46, 204, 113, 0.3); }
+        .bg-amarillo { background: var(--warning); color: #444; box-shadow: 0 10px 20px rgba(241, 196, 15, 0.3); }
+        .bg-naranja { background: #e67e22; box-shadow: 0 10px 20px rgba(230, 126, 34, 0.3); }
+        .bg-rojo { background: var(--danger); animation: pulse-red 1.5s infinite; }
+
+        .border-verde { border-color: var(--success); }
+        .border-amarillo { border-color: var(--warning); }
+        .border-naranja { border-color: #e67e22; }
+        .border-rojo { border-color: var(--danger); }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-microscope"></i> SismoLab</h1>
+            <div class="subtitle">Simulador de Riesgo para Estudiantes</div>
+        </div>
+
+        <div class="content">
+            <div class="input-group">
+                <label>Magnitud del Evento</label>
+                <i class="fas fa-chart-line"></i>
+                <input type="number" id="mag" step="0.1" placeholder="Ej: 5.5" inputmode="decimal">
+            </div>
+
+            <div class="input-group">
+                <label>Profundidad (Km)</label>
+                <i class="fas fa-layer-group"></i>
+                <input type="number" id="prof" placeholder="Opcional: Ej: 30" inputmode="numeric">
+            </div>
+
+            <button class="btn-analyze" onclick="consultarMicroservicio()">
+                <span id="btn-text">Analizar Datos</span>
+                <div class="loader" id="loader"></div>
+            </button>
+
+            <div id="result-box" class="result-box">
+                <div id="status-header" class="status-header">
+                    <i id="status-icon" class="status-icon fas fa-check-circle"></i>
+                    <div id="status-title" class="status-title">SEGURO</div>
+                    <div id="status-msg" style="opacity: 0.9; margin-top:5px;"></div>
+                </div>
+
+                <div class="info-grid">
+                    <div class="info-card" id="card-protocolo">
+                        <h4><i class="fas fa-clipboard-list"></i> Protocolo Escolar</h4>
+                        <p id="txt-protocolo">...</p>
+                    </div>
+
+                    <div class="info-card" id="card-mochila">
+                        <h4><i class="fas fa-medkit"></i> Mochila de Emergencia</h4>
+                        <div class="backpack-list" id="txt-mochila"></div>
+                    </div>
+
+                    <div class="info-card" style="border-left-color: #4e54c8; background: #eef2f3;">
+                        <h4><i class="fas fa-lightbulb" style="color:#f1c40f"></i> ¿Sabías que?</h4>
+                        <p id="txt-sabias">...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // DICCIONARIO DE CONTENIDO EDUCATIVO
+        const contenidoEducativo = {
+            'VERDE': {
+                icon: 'fas fa-smile-beam',
+                protocolo: 'Mantén la calma. Es probable que ni lo sientas. Continúa con tus actividades normales.',
+                mochila: ['Agua', 'Linterna'],
+                sabias: 'La Tierra tiembla millones de veces al año, pero la mayoría son tan pequeños que solo los detectan las máquinas.',
+                colorClass: 'bg-verde',
+                borderClass: 'border-verde'
+            },
+            'AMARILLO': {
+                icon: 'fas fa-exclamation',
+                protocolo: 'Mantente alerta. Si estás en clase, escucha al profesor. Aléjate de ventanas que puedan vibrar.',
+                mochila: ['Agua', 'Silbato', 'Radio', 'Pilas'],
+                sabias: 'Los animales a veces cambian su comportamiento segundos antes de que los humanos sientan el sismo.',
+                colorClass: 'bg-amarillo',
+                borderClass: 'border-amarillo'
+            },
+            'NARANJA': {
+                icon: 'fas fa-hard-hat',
+                protocolo: '¡Protégete! Ubícate en zonas seguras (columnas). No corras. Evacúa al terminar el movimiento.',
+                mochila: ['Botiquín', 'Alimentos', 'Manta', 'Documentos', 'Linterna'],
+                sabias: 'En un sismo fuerte, es difícil mantenerse en pie. La técnica "Agáchate, Cúbrete y Agárrate" es la mejor.',
+                colorClass: 'bg-naranja',
+                borderClass: 'border-naranja'
+            },
+            'ROJO': {
+                icon: 'fas fa-radiation',
+                protocolo: 'EMERGENCIA. Sigue el Triángulo de la Vida si el techo cae. Si estás en la costa, ve a zonas altas por Tsunami.',
+                mochila: ['KIT COMPLETO', 'Radio a pilas', 'Dinero', 'Mascarillas', 'Agua x 3 días'],
+                sabias: 'El "Cinturón de Fuego del Pacífico" concentra el 90% de los terremotos del mundo. ¡Perú está ahí!',
+                colorClass: 'bg-rojo',
+                borderClass: 'border-rojo'
+            }
+        };
+
+        async function consultarMicroservicio() {
+            const mag = document.getElementById('mag').value;
+            const prof = document.getElementById('prof').value;
+            const loader = document.getElementById('loader');
+            const btnText = document.getElementById('btn-text');
+            const resultBox = document.getElementById('result-box');
+
+            if(!mag) return alert("Por favor ingresa una magnitud.");
+
+            // UI Loading
+            btnText.style.display = 'none';
+            loader.style.display = 'block';
+            resultBox.style.display = 'none';
+
+            try {
+                // Simular pensamiento del servidor (1 seg)
+                await new Promise(r => setTimeout(r, 1000));
+
+                const response = await fetch('http://localhost:8000/risk_service.php', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ magnitud: mag, profundidad: prof })
+                });
+
+                const json = await response.json();
+                
+                // Actualizar UI
+                actualizarInterfaz(json);
+
+            } catch (e) {
+                alert("Error conectando con el servidor PHP.");
+            } finally {
+                btnText.style.display = 'block';
+                loader.style.display = 'none';
+            }
+        }
+
+        function actualizarInterfaz(data) {
+            const nivel = data.evaluacion.nivel_alerta; // VERDE, ROJO...
+            const info = contenidoEducativo[nivel] || contenidoEducativo['VERDE'];
+
+            // 1. Cabecera Dinámica
+            const header = document.getElementById('status-header');
+            header.className = `status-header ${info.colorClass}`;
+            
+            document.getElementById('status-icon').className = `status-icon ${info.icon}`;
+            document.getElementById('status-title').innerText = nivel;
+            document.getElementById('status-msg').innerText = data.evaluacion.descripcion;
+
+            // 2. Llenar Tarjetas Educativas
+            document.getElementById('txt-protocolo').innerText = info.protocolo;
+            document.getElementById('txt-sabias').innerText = info.sabias;
+
+            // 3. Generar Mochila (Badges)
+            const mochilaContainer = document.getElementById('txt-mochila');
+            mochilaContainer.innerHTML = '';
+            info.mochila.forEach(item => {
+                mochilaContainer.innerHTML += `
+                    <div class="bp-item">
+                        <i class="fas fa-check-circle" style="color:var(--success)"></i> ${item}
+                    </div>
+                `;
+            });
+
+            // 4. Bordes de colores
+            document.getElementById('card-protocolo').className = `info-card ${info.borderClass}`;
+            document.getElementById('card-mochila').className = `info-card ${info.borderClass}`;
+
+            // Mostrar
+            document.getElementById('result-box').style.display = 'block';
+        }
+    </script>
+</body>
+</html>

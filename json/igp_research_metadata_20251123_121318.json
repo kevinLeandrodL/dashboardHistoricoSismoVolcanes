@@ -1,0 +1,17 @@
+{
+  "export_time": "20251123_121318",
+  "datasets": [
+    "sismos_recientes",
+    "actividad_volcanica",
+    "ultimo_sismo"
+  ],
+  "files": [
+    "earthquakes.csv",
+    "volcanoes.csv",
+    "ultimo_sismo.csv"
+  ],
+  "csv_path": "C:\\Users\\lean_\\OneDrive\\Escritorio\\Universidad\\Sismo\\env",
+  "json_path": "C:\\Users\\lean_\\OneDrive\\Escritorio\\Universidad\\Sismo\\json",
+  "source": "IGP - Instituto Geofísico del Perú",
+  "url": "https://ide.igp.gob.pe/"
+}
